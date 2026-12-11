@@ -1,0 +1,11 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.trx
+# Go
+services/go-health-api/server
+# Env / IDE
+.env
+.vscode/
+.idea/

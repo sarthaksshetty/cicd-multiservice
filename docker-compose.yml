@@ -1,0 +1,27 @@
+name: cicd-multiservice
+
+services:
+  go-health-api:
+    build:
+      context: ./services/go-health-api
+      target: final
+      args:
+        VERSION: ${TAG:-local}
+    image: ${REGISTRY:-local}/go-health-api:${TAG:-latest}
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  dotnet-api:
+    build:
+      context: ./services/dotnet-api
+      target: final
+    image: ${REGISTRY:-local}/dotnet-api:${TAG:-latest}
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+    ports:
+      - "8081:8080"
+    depends_on:
+      go-health-api:
+        condition: service_healthy
+    restart: unless-stopped
