@@ -4,7 +4,7 @@ obj/
 TestResults/
 *.trx
 # Go
-services/go-health-api/server
+go-service/server
 # Env / IDE
 .env
 .vscode/

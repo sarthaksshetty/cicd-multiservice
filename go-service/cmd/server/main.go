@@ -15,21 +15,27 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 )
 
+const addr = ":8080"
+
+// newRouter wires all routes. Kept separate from main so tests can use it.
+func newRouter() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /health", handlers.Health)
+	mux.Handle("GET /metrics", promhttp.Handler())
+	return mux
+}
+
 func main() {
 	// Lets a distroless container run its own HEALTHCHECK (no curl inside).
 	if len(os.Args) > 1 && os.Args[1] == "healthcheck" {
-		resp, err := http.Get("http://localhost:8080/healthz")
+		resp, err := http.Get("http://localhost:8080/health")
 		if err != nil || resp.StatusCode != http.StatusOK {
 			os.Exit(1)
 		}
 		os.Exit(0)
 	}
 
-	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", handlers.Health)
-	mux.Handle("GET /metrics", promhttp.Handler())
-
-	srv := &http.Server{Addr: ":8080", Handler: mux, ReadHeaderTimeout: 5 * time.Second}
+	srv := &http.Server{Addr: addr, Handler: newRouter(), ReadHeaderTimeout: 5 * time.Second}
 
 	go func() {
 		slog.Info("listening", "addr", srv.Addr, "version", handlers.Version)

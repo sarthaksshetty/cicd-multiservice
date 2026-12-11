@@ -3,7 +3,7 @@ name: cicd-multiservice
 services:
   go-health-api:
     build:
-      context: ./services/go-health-api
+      context: ./go-service
       target: final
       args:
         VERSION: ${TAG:-local}
@@ -14,7 +14,7 @@ services:
 
   dotnet-api:
     build:
-      context: ./services/dotnet-api
+      context: ./dotnet-service
       target: final
     image: ${REGISTRY:-local}/dotnet-api:${TAG:-latest}
     environment:
